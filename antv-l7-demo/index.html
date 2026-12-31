@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AntV L7 中国城市点位地图（最小案例）</title>
+<style>html,body{margin:0;height:100%}#map{height:100vh}.tip{position:fixed;left:12px;top:12px;z-index:2;background:#fff;padding:8px 12px;border-radius:8px;font:14px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.15)}</style>
+<script src="https://unpkg.com/@antv/l7"></script>
+</head>
+<body>
+<div class="tip">中国主要城市点位 · 点大小 = 示例热度值，点击圆点看城市</div>
+<div id="map"></div>
+<script>
+  // 示例数据：把 cities 换成你自己的业务数据即可复用（lng/lat 为经纬度）
+  const cities = [
+    { name: '北京', lng: 116.4074, lat: 39.9042, value: 100 },
+    { name: '上海', lng: 121.4737, lat: 31.2304, value: 95 },
+    { name: '广州', lng: 113.2644, lat: 23.1291, value: 88 },
+    { name: '深圳', lng: 114.0579, lat: 22.5431, value: 86 },
+    { name: '成都', lng: 104.0665, lat: 30.5728, value: 78 },
+    { name: '杭州', lng: 120.1551, lat: 30.2741, value: 76 },
+    { name: '武汉', lng: 114.3054, lat: 30.5931, value: 70 },
+    { name: '西安', lng: 108.9398, lat: 34.3416, value: 66 },
+    { name: '重庆', lng: 106.5516, lat: 29.5630, value: 72 },
+    { name: '南京', lng: 118.7969, lat: 32.0603, value: 68 }
+  ];
+
+  // L7.Map 为 MapLibre 底图，style: 'blank' 无需任何 token 即可运行；
+  // 想用高德底图可换成 new L7.GaodeMap({ style: 'light', token: '你的高德 Key', ... })
+  const scene = new L7.Scene({
+    id: 'map',
+    map: new L7.Map({ style: 'blank', center: [108.5, 34.5], zoom: 3.6, pitch: 0 })
+  });
+
+  scene.on('loaded', () => {
+    const pointLayer = new L7.PointLayer({})
+      .source(cities, { parser: { type: 'json', x: 'lng', y: 'lat' } })
+      .shape('circle')
+      .size('value', [8, 26])
+      .color('#e63946')
+      .style({ opacity: 0.75, strokeWidth: 1, stroke: '#fff' });
+    pointLayer.on('click', (e) => {
+      const { name, value } = e.feature;
+      new L7.Popup({ offsets: [0, 12] })
+        .setLnglat(e.lngLat)
+        .setHTML(`<b>${name}</b><br/>示例热度：${value}`)
+        .addTo(scene);
+    });
+    scene.addLayer(pointLayer);
+
+    const labelLayer = new L7.PointLayer({ zIndex: 2 })
+      .source(cities, { parser: { type: 'json', x: 'lng', y: 'lat' } })
+      .shape('name', 'text')
+      .size(13)
+      .color('#222')
+      .style({ textAnchor: 'top', textOffset: [0, 14], stroke: '#fff', strokeWidth: 2 });
+    scene.addLayer(labelLayer);
+  });
+</script>
+</body>
+</html>
